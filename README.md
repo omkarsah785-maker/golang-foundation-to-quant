@@ -13,10 +13,11 @@ A comprehensive, hands-on repository documenting **60+ structured Go (Golang) pr
 Every concept is isolated inside a numbered directory with its own runnable `main.go` entry point, allowing clean compilation and modular testing:
 
 ```text
-golang-core-concepts/
-├── go.mod
+golang-foundation-to-quant/
 ├── README.md
-├── 01_hello_world/
+├── LICENSE
+├── .gitignore
+├── 01_runtime_environment_check/
 │   └── main.go
 ├── 02_variables_and_types/
 │   └── main.go

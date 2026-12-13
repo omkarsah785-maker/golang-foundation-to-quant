@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go Boolean Logic Challenge — Reactor Gate</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      margin: 0;
+      background-color: #050814;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 30px rgba(6, 182, 212, 0.12);
+    }
+    .glow-true {
+      box-shadow: 0 0 25px rgba(34, 197, 94, 0.45);
+      border-color: #22c55e;
+    }
+    .glow-false {
+      box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
+      border-color: #ef4444;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
+
+  <!-- Animated Cybernetic Logic Canvas -->
+  <canvas id="bgCanvas"></canvas>
+
+  <main class="max-w-4xl w-full space-y-6 z-10">
+    <!-- Header -->
+    <header class="glass-card rounded-2xl p-6 text-center">
+      <span class="px-3 py-1 text-xs font-bold tracking-wider uppercase rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+        Golang (bool) Master Challenge
+      </span>
+      <h1 class="text-3xl md:text-4xl font-extrabold mt-3 bg-gradient-to-r from-cyan-400 via-blue-400 to-emerald-400 bg-clip-text text-transparent">
+        The 7-Gate Nuclear Reactor Safety Lock
+      </h1>
+      <p class="text-slate-300 mt-2 text-sm md:text-base max-w-2xl mx-auto">
+        A complex boolean logic puzzle in Go (<code class="text-cyan-300">bool</code>). Can you find the exact combination of 7 true/false switches to safely launch the reactor?
+      </p>
+    </header>
+
+    <!-- Problem Statement in Basic English -->
+    <section class="glass-card rounded-2xl p-6 space-y-4">
+      <h2 class="text-xl font-bold text-cyan-300">Problem Statement (Basic English)</h2>
+      <p class="text-slate-300 text-sm leading-relaxed">
+        You are building a safety controller in <strong>Go</strong>. The function <code class="text-amber-300">canLaunchReactor()</code> takes <strong>7 boolean inputs</strong> and must return <code class="text-emerald-400">true</code> only when all 4 safety rules pass at the same time:
+      </p>
+      <ul class="list-disc list-inside text-sm text-slate-300 space-y-2 bg-slate-900/60 p-4 rounded-xl border border-slate-700/60">
+        <li><strong>Rule 1 (Hardware Power):</strong> <code class="text-cyan-300">isPowerOn</code> must be true, AND either <code class="text-cyan-300">isCoolingActive</code> OR <code class="text-cyan-300">isBackupReady</code> must be true.</li>
+        <li><strong>Rule 2 (Emergency Override):</strong> <code class="text-cyan-300">hasEmergencyAlert</code> must be false, UNLESS both <code class="text-cyan-300">isManualOverride</code> AND <code class="text-cyan-300">isAdminVerified</code> are true.</li>
+        <li><strong>Rule 3 (Sensor Fail-Safe):</strong> <code class="text-cyan-300">isSensorHealthy</code> must be true, OR both <code class="text-cyan-300">isManualOverride</code> AND <code class="text-cyan-300">isBackupReady</code> must be true.</li>
+        <li><strong>Rule 4 (Security Lock):</strong> <code class="text-cyan-300">isManualOverride</code> cannot be true if <code class="text-cyan-300">isAdminVerified</code> is false.</li>
+      </ul>
+    </section>
+
+    <!-- Interactive Simulator -->
+    <section id="simBox" class="glass-card rounded-2xl p-6 transition-all duration-300">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-white">Interactive Boolean Simulator</h2>
+          <p class="text-xs text-slate-400">Toggle the 7 switches below to test the Go logic live.</p>
+        </div>
+        <div id="resultBadge" class="px-5 py-2.5 rounded-xl font-mono font-bold text-sm text-center bg-red-500/20 text-red-300 border border-red-500/40">
+          OUTPUT: false (LOCKED)
+        </div>
+      </div>
+
+      <div id="switchesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Action Buttons -->
+    <footer class="flex flex-wrap gap-3 justify-center">
+      <button onclick="copyText('goCode', this)" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm transition cursor-pointer">
+        Copy main.go Code
+      </button>
+      <button onclick="copyText('readmeCode', this)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-semibold text-sm transition cursor-pointer">
+        Copy GitHub README.md
+      </button>
+    </footer>
+  </main>
+
+  <!-- Hidden Templates for Copy -->
+  <textarea id="goCode" class="hidden">package main
+
+import "fmt"
+
+func canLaunchReactor(isPowerOn, isCoolingActive, hasEmergencyAlert, isManualOverride, isAdminVerified, isSensorHealthy, isBackupReady bool) bool {
+	hardwareSafe := isPowerOn && (isCoolingActive || isBackupReady)
+	alertClear := !hasEmergencyAlert || (isManualOverride && isAdminVerified)
+	sensorCondition := isSensorHealthy || (isManualOverride && isBackupReady)
+	securityValid := !(isManualOverride && !isAdminVerified)
+
+	return hardwareSafe && alertClear && sensorCondition && securityValid
+}
+
+func main() {
+	fmt.Println("Reactor Launch Permitted:", canLaunchReactor(true, false, true, true, true, false, true))
+}</textarea>
+
+  <textarea id="readmeCode" class="hidden"># Go Boolean Logic Challenge: 7-Gate Reactor Lock
+
+A complex multi-gate boolean problem written in **Go (`bool`)** using basic English rules.
+
+## Rules
+1. **Hardware Power:** `isPowerOn && (isCoolingActive || isBackupReady)`
+2. **Emergency Override:** `!hasEmergencyAlert || (isManualOverride && isAdminVerified)`
+3. **Sensor Fail-Safe:** `isSensorHealthy || (isManualOverride && isBackupReady)`
+4. **Security Lock:** `!(isManualOverride && !isAdminVerified)`
+
+## Run Locally
+```bash
+go run main.go
+```</textarea>
+
+  <script>
+    // 1. Interactive Boolean Logic Engine
+    const state = {
+      isPowerOn: true,
+      isCoolingActive: false,
+      hasEmergencyAlert: true,
+      isManualOverride: false,
+      isAdminVerified: true,
+      isSensorHealthy: false,
+      isBackupReady: true
+    };
+
+    function evaluateGoLogic(s) {
+      const hardwareSafe = s.isPowerOn && (s.isCoolingActive || s.isBackupReady);
+      const alertClear = !s.hasEmergencyAlert || (s.isManualOverride && s.isAdminVerified);
+      const sensorCondition = s.isSensorHealthy || (s.isManualOverride && s.isBackupReady);
+      const securityValid = !(s.isManualOverride && !s.isAdminVerified);
+      return hardwareSafe && alertClear && sensorCondition && securityValid;
+    }
+
+    function renderSwitches() {
+      const grid = document.getElementById('switchesGrid');
+      grid.innerHTML = '';
+      Object.keys(state).forEach(key => {
+        const val = state[key];
+        const btn = document.createElement('button');
+        btn.className = `p-3.5 rounded-xl border text-left transition flex items-center justify-between cursor-pointer ${
+          val
+            ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200'
+            : 'bg-slate-900/70 border-slate-700 text-slate-400'
+        }`;
+        btn.innerHTML = `
+          <span class="font-mono text-xs font-semibold">${key}</span>
+          <span class="px-2 py-0.5 text-xs font-bold rounded ${val ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'}">
+            ${val ? 'true' : 'false'}
+          </span>
+        `;
+        btn.onclick = () => {
+          state[key] = !state[key];
+          renderSwitches();
+        };
+        grid.appendChild(btn);
+      });
+
+      const result = evaluateGoLogic(state);
+      const badge = document.getElementById('resultBadge');
+      const simBox = document.getElementById('simBox');
+      if (result) {
+        badge.textContent = 'OUTPUT: true (LAUNCH READY)';
+        badge.className = 'px-5 py-2.5 rounded-xl font-mono font-bold text-sm text-center bg-emerald-500/20 text-emerald-300 border border-emerald-400';
+        simBox.classList.add('glow-true');
+        simBox.classList.remove('glow-false');
+      } else {
+        badge.textContent = 'OUTPUT: false (LOCKED)';
+        badge.className = 'px-5 py-2.5 rounded-xl font-mono font-bold text-sm text-center bg-red-500/20 text-red-300 border border-red-500/40';
+        simBox.classList.add('glow-false');
+        simBox.classList.remove('glow-true');
+      }
+    }
+
+    function copyText(elementId, btn) {
+      const text = document.getElementById(elementId).value;
+      navigator.clipboard.writeText(text);
+      const original = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = original, 1800);
+    }
+
+    renderSwitches();
+
+    // 2. Animated Particle Network Background
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles;
+
+    function initCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      particles = Array.from({ length: 65 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: (Math.random() - 0.5) * 0.8,
+        r: Math.random() * 2 + 1.2
+      }));
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${1 - dist / 130})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+      });
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', initCanvas);
+    initCanvas();
+    animate();
+  </script>
+</body>
+</html>
